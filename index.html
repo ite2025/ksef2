@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator KSeF - IT Excellence</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+    <div class="background-gradient"></div>
+    
+    <div class="container">
+        <header class="header">
+            <div class="logo">IT Excellence</div>
+            <h1 class="title">Kalkulator Wdrożenia KSeF</h1>
+            <p class="subtitle">Oblicz szacunkowe koszty wdrożenia systemu KSeF w Twojej firmie</p>
+        </header>
+
+        <!-- Progress Bar -->
+        <div class="progress-container" id="progressContainer">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="progress-text" id="progressText">Krok 1 z 6</div>
+        </div>
+
+        <!-- Step 1: Symphony Check -->
+        <div class="step active" id="step1">
+            <div class="card glass">
+                <h2>Czy posiadasz system Symfonia?</h2>
+                <p class="step-description">Wybierz czy korzystasz z systemu Symfonia w swojej firmie</p>
+                <div class="button-group">
+                    <button class="btn btn-large btn-primary" onclick="setSymphony(true)">TAK</button>
+                    <button class="btn btn-large btn-outline" onclick="setSymphony(false)">NIE</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 2a: Symphony Modules -->
+        <div class="step" id="step2a">
+            <div class="card glass">
+                <h2>Wybierz posiadane moduły Symfonia</h2>
+                <p class="step-description">Zaznacz wszystkie moduły, które posiadasz</p>
+                <div class="checkbox-group">
+                    <label class="checkbox-card">
+                        <input type="checkbox" id="moduleHandel" onchange="updateModules()">
+                        <div class="checkbox-content">
+                            <div class="checkbox-icon">📦</div>
+                            <div>
+                                <div class="checkbox-title">Symfonia Handel</div>
+                                <div class="checkbox-description">System do sprzedaży i magazynu</div>
+                            </div>
+                        </div>
+                    </label>
+                    <label class="checkbox-card">
+                        <input type="checkbox" id="moduleFinance" onchange="updateModules()">
+                        <div class="checkbox-content">
+                            <div class="checkbox-icon">💰</div>
+                            <div>
+                                <div class="checkbox-title">Symfonia Finanse i Księgowość</div>
+                                <div class="checkbox-description">System finansowo-księgowy</div>
+                            </div>
+                        </div>
+                    </label>
+                    <label class="checkbox-card">
+                        <input type="checkbox" id="moduleEDocs" onchange="updateModules()">
+                        <div class="checkbox-content">
+                            <div class="checkbox-icon">📄</div>
+                            <div>
+                                <div class="checkbox-title">Symfonia eDokumenty</div>
+                                <div class="checkbox-description">Elektroniczny obieg dokumentów</div>
+                            </div>
+                        </div>
+                    </label>
+                </div>
+                <div class="button-row">
+                    <button class="btn btn-secondary" onclick="previousStep()">Wróć</button>
+                    <button class="btn btn-primary" onclick="nextFromModules()">Dalej</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 2b: Other Systems -->
+        <div class="step" id="step2b">
+            <div class="card glass">
+                <h2>Podaj informacje o swoich systemach</h2>
+                <p class="step-description">Wpisz nazwy systemów, których używasz w firmie</p>
+                <div class="form-group">
+                    <label class="form-label">Jaki system do sprzedaży i magazynu?</label>
+                    <input type="text" class="form-input" id="otherSalesSystem" placeholder="np. SAP, Microsoft Dynamics, inny...">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Jaki system do finansów i księgowości?</label>
+                    <input type="text" class="form-input" id="otherFinanceSystem" placeholder="np. SAP, Microsoft Dynamics, inny...">
+                </div>
+                <div class="button-row">
+                    <button class="btn btn-secondary" onclick="previousStep()">Wróć</button>
+                    <button class="btn btn-primary" onclick="nextFromOtherSystems()">Dalej</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 3: Invoice Counts -->
+        <div class="step" id="step3">
+            <div class="card glass">
+                <h2>Liczba faktur rocznie</h2>
+                <p class="step-description" id="step3Description">Podaj szacunkową liczbę faktur w skali roku</p>
+                <div id="invoiceFields">
+                    <!-- Dynamic fields will be inserted here -->
+                </div>
+                <div class="button-row">
+                    <button class="btn btn-secondary" onclick="previousStep()">Wróć</button>
+                    <button class="btn btn-primary" onclick="nextFromInvoices()">Dalej</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 4: Workflow365 -->
+        <div class="step" id="step4">
+            <div class="card glass">
+                <h2>System do elektronicznego obiegu dokumentów</h2>
+                <p class="step-description">Czy potrzebujesz system do elektronicznego obiegu dokumentów?</p>
+                <div class="button-group">
+                    <button class="btn btn-large btn-primary" onclick="setWorkflowNeed(true)">TAK</button>
+                    <button class="btn btn-large btn-outline" onclick="setWorkflowNeed(false)">NIE</button>
+                </div>
+                <div id="workflowStandsContainer" style="display: none; margin-top: 24px;">
+                    <div class="form-group">
+                        <label class="form-label">Liczba stanowisk:</label>
+                        <p class="form-helper-text">Liczba stanowisk to licencje pływające - jednoczesny dostęp użytkowników do systemu</p>
+                        <input type="number" class="form-input" id="workflowStands" min="1" value="1" placeholder="Podaj liczbę stanowisk">
+                    </div>
+                    <button class="btn btn-primary btn-full" onclick="nextFromWorkflow()">Dalej</button>
+                </div>
+            </div>
+            <div class="button-row" id="workflowBackButton">
+                <button class="btn btn-secondary" onclick="previousStep()">Wróć</button>
+            </div>
+        </div>
+
+        <!-- Step 5: Summary -->
+        <div class="step" id="step5">
+            <div class="card glass">
+                <h2>Podsumowanie kosztów</h2>
+                <p class="step-description">Szacunkowe koszty wdrożenia systemu KSeF w Twojej firmie</p>
+                
+                <div id="summaryContent">
+                    <!-- Summary will be inserted here -->
+                </div>
+
+                <div class="disclaimer">
+                    <strong>Uwaga:</strong> Przedstawione wartości są szacunkowe i mogą ulec zmianie po szczegółowej analizie potrzeb firmy.
+                </div>
+
+                <div class="button-row">
+                    <button class="btn btn-secondary" onclick="previousStep()">Wróć</button>
+                    <button class="btn btn-outline" onclick="resetCalculator()">Nowa kalkulacja</button>
+                </div>
+                <div class="button-row" style="margin-top: 12px;">
+                    <button class="btn btn-primary btn-full" onclick="generatePDF()">📥 Pobierz ofertę PDF</button>
+                </div>
+                <div class="button-row" style="margin-top: 12px;">
+                    <button class="btn btn-primary btn-full" onclick="showEmailStep()">📧 Wyślij ofertę mailem</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 6: Email -->
+        <div class="step" id="step6">
+            <div class="card glass">
+                <h2>Wysyłka oferty</h2>
+                <p class="step-description">Podaj swój adres email, aby otrzymać ofertę</p>
+                <div class="form-group">
+                    <label class="form-label">Twój adres email:</label>
+                    <input type="email" class="form-input" id="userEmail" placeholder="np. jan.kowalski@firma.pl">
+                </div>
+                <div id="emailMessage" class="message" style="display: none;"></div>
+                <div class="button-row">
+                    <button class="btn btn-secondary" onclick="previousStep()">Wróć</button>
+                    <button class="btn btn-primary" onclick="sendEmail()">Wyślij ofertę</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p>&copy; 2025 IT Excellence. Wszelkie prawa zastrzeżone.</p>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
